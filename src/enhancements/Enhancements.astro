@@ -1,24 +1,21 @@
 ---
 import { enhancementConfig } from "./config";
+import CyberStyles from "./cyberpunk/CyberStyles.astro";
+import HoloIntro from "./cyberpunk/HoloIntro.astro";
 
 const { enableAll, showControlPanel, modules } = enhancementConfig;
 ---
 
 {enableAll && (
 	<>
-		<!-- 4. 霞鹜文楷屏幕阅读版 CDN 字体（仅在启用时按需加载） -->
-		<link
-			id="enh-font-link"
-			rel="stylesheet"
-			href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont/style.css"
-			media="print"
-			onload="this.media='all'"
-		/>
+		<!-- 7. 赛博朋克霓虹主题 & 8. 开幕全息投影 -->
+		<CyberStyles />
+		<HoloIntro />
 
 		<!-- 5. 顶部流光阅读进度条 -->
 		<div id="enh-reading-progress" aria-hidden="true"></div>
 
-		<!-- 2. 双态环境粒子画布（浅色落樱 / 深色星尘） -->
+		<!-- 2. 霓虹雨丝环境画布 -->
 		<canvas id="enh-ambient-canvas" aria-hidden="true"></canvas>
 
 		<!-- 左下角可拆卸「✨ 幻境控制台」 -->
@@ -54,20 +51,27 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 
 					<div class="space-y-2 text-xs">
 						<label class="flex items-center justify-between py-1 cursor-pointer hover:opacity-80">
-							<span>🌸 灵动横幅 & 打字机标语</span>
+							<span>🌆 赛博朋克霓虹主题</span>
+							<input type="checkbox" data-enh-toggle="cyberpunk" class="enh-switch" />
+						</label>
+						<label class="flex items-center justify-between py-1 cursor-pointer hover:opacity-80">
+							<span>👁️ 开幕全息投影人</span>
+							<span class="flex items-center gap-2">
+								<button type="button" id="enh-holo-replay" class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--btn-regular-bg)] text-[var(--btn-content)] hover:opacity-90">▶ 重播</button>
+								<input type="checkbox" data-enh-toggle="holoIntro" class="enh-switch" />
+							</span>
+						</label>
+						<label class="flex items-center justify-between py-1 cursor-pointer hover:opacity-80">
+							<span>🌆 霓虹横幅 & 打字机标语</span>
 							<input type="checkbox" data-enh-toggle="heroBanner" class="enh-switch" />
 						</label>
 						<label class="flex items-center justify-between py-1 cursor-pointer hover:opacity-80">
-							<span>🌌 双态粒子 (浅色落樱/深色星尘)</span>
+							<span>🌧️ 霓虹雨丝</span>
 							<input type="checkbox" data-enh-toggle="ambientCanvas" class="enh-switch" />
 						</label>
 						<label class="flex items-center justify-between py-1 cursor-pointer hover:opacity-80">
-							<span>🔮 卡片 3D 磁吸流光聚光灯</span>
+							<span>🔮 卡片 3D 倾斜 & 全息聚光</span>
 							<input type="checkbox" data-enh-toggle="cardSpotlight" class="enh-switch" />
-						</label>
-						<label class="flex items-center justify-between py-1 cursor-pointer hover:opacity-80">
-							<span>🖋️ 霞鹜文楷 & 毛玻璃精修</span>
-							<input type="checkbox" data-enh-toggle="glassTypography" class="enh-switch" />
 						</label>
 						<label class="flex items-center justify-between py-1 cursor-pointer hover:opacity-80">
 							<span>⚡ 顶部流光进度 & 星芒点击</span>
@@ -94,10 +98,22 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 					heroBanner: saved.heroBanner ?? defaultModules.heroBanner.enable,
 					ambientCanvas: saved.ambientCanvas ?? defaultModules.ambientCanvas.enable,
 					cardSpotlight: saved.cardSpotlight ?? defaultModules.cardSpotlight.enable,
-					glassTypography: saved.glassTypography ?? defaultModules.glassTypography.enable,
 					cursorAndProgress: saved.cursorAndProgress ?? defaultModules.cursorAndProgress.enable,
 					footerCapsule: saved.footerCapsule ?? defaultModules.footerCapsule.enable,
+					cyberpunk: saved.cyberpunk ?? defaultModules.cyberpunk.enable,
+					holoIntro: saved.holoIntro ?? defaultModules.holoIntro.enable,
 				};
+
+				// 赛博朋克主题开启时强制深色（主题脚本稍后可能会改回浅色，用 observer 兜底）
+				function enforceDark() {
+					if (state.cyberpunk && !document.documentElement.classList.contains("dark")) {
+						document.documentElement.classList.add("dark");
+					}
+				}
+				new MutationObserver(enforceDark).observe(document.documentElement, {
+					attributes: true,
+					attributeFilter: ["class"],
+				});
 
 				function applyAttributes() {
 					const root = document.documentElement;
@@ -107,6 +123,14 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 					try {
 						localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 					} catch (_) {}
+					if (state.cyberpunk) {
+						enforceDark();
+					} else {
+						// 关闭赛博主题时恢复用户原本的明暗设置
+						const t = localStorage.getItem("theme") || "auto";
+						const dark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+						document.documentElement.classList.toggle("dark", dark);
+					}
 				}
 				applyAttributes();
 
@@ -128,7 +152,7 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 						hero.innerHTML = `
 							<div class="enh-hero-inner">
 								<div class="enh-hero-badge">${defaultModules.heroBanner.badge}</div>
-								<h1 class="enh-hero-title">${defaultModules.heroBanner.title}</h1>
+								<h1 class="enh-hero-title" data-text="${defaultModules.heroBanner.title}">${defaultModules.heroBanner.title}</h1>
 								<div class="enh-hero-subtitle-wrap">
 									<span id="enh-typewriter-text"></span>
 									<span class="enh-typewriter-cursor">|</span>
@@ -194,7 +218,7 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 					tick();
 				}
 
-				// --- 2. Dual-Mode Ambient Canvas (Sakura in Light / Stardust in Dark) ---
+				// --- 2. Neon Rain Ambient Canvas ---
 				function initAmbientCanvas() {
 					const canvas = document.getElementById("enh-ambient-canvas");
 					if (!canvas || canvas.dataset.init === "1") return;
@@ -208,27 +232,15 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 						height = canvas.height = window.innerHeight;
 					});
 
-					const count = Math.min(38, Math.floor(width / 38));
-					const particles = Array.from({ length: count }, () => ({
+					const rain = Array.from({ length: Math.min(70, Math.floor(width / 22)) }, () => ({
 						x: Math.random() * width,
 						y: Math.random() * height,
-						r: Math.random() * 2.8 + 1.4,
-						vx: (Math.random() - 0.5) * 0.55,
-						vy: Math.random() * 0.55 + 0.25,
-						angle: Math.random() * Math.PI * 2,
-						spin: (Math.random() - 0.5) * 0.02,
-						alpha: Math.random() * 0.55 + 0.25,
+						l: Math.random() * 60 + 30,
+						v: Math.random() * 6 + 7,
+						w: Math.random() < 0.15 ? 1.4 : 0.8,
+						a: Math.random() * 0.22 + 0.08,
+						cyan: Math.random() < 0.45,
 					}));
-
-					let mouse = { x: -9999, y: -9999 };
-					window.addEventListener(
-						"mousemove",
-						(e) => {
-							mouse.x = e.clientX;
-							mouse.y = e.clientY;
-						},
-						{ passive: true }
-					);
 
 					function render() {
 						requestAnimationFrame(render);
@@ -237,84 +249,67 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 							return;
 						}
 						ctx.clearRect(0, 0, width, height);
-						const isDark = document.documentElement.classList.contains("dark");
-						const hue = getComputedStyle(document.documentElement).getPropertyValue("--hue").trim() || "250";
 
-						for (let i = 0; i < particles.length; i++) {
-							const p = particles[i];
-							p.angle += p.spin;
-
-							if (isDark) {
-								// Dark mode: gentle floating stardust + constellation lines
-								p.x += p.vx;
-								p.y -= p.vy * 0.45;
-								if (p.x < 0) p.x = width;
-								if (p.x > width) p.x = 0;
-								if (p.y < 0) p.y = height;
-
-								const twinkle = 0.35 + 0.35 * Math.sin(p.angle * 3);
-								ctx.beginPath();
-								ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
-								ctx.fillStyle = `oklch(0.82 0.14 ${hue} / ${twinkle})`;
-								ctx.fill();
-
-								const dx = p.x - mouse.x;
-								const dy = p.y - mouse.y;
-								const dist = Math.hypot(dx, dy);
-								if (dist < 140) {
-									ctx.beginPath();
-									ctx.moveTo(p.x, p.y);
-									ctx.lineTo(mouse.x, mouse.y);
-									ctx.strokeStyle = `oklch(0.78 0.14 ${hue} / ${(1 - dist / 140) * 0.28})`;
-									ctx.lineWidth = 0.8;
-									ctx.stroke();
+						{
+							// 斜落的霓虹雨丝（品红 / 青色）
+							for (let i = 0; i < rain.length; i++) {
+								const r = rain[i];
+								r.y += r.v;
+								r.x += r.v * 0.12;
+								if (r.y > height + r.l) {
+									r.y = -r.l - Math.random() * height * 0.5;
+									r.x = Math.random() * width * 1.1 - width * 0.1;
 								}
-							} else {
-								// Light mode: drifting translucent sakura / light petals
-								p.x += Math.sin(p.angle) * 0.45 + 0.3;
-								p.y += p.vy * 0.85;
-								if (p.x > width + 20) p.x = -20;
-								if (p.y > height + 20) {
-									p.y = -15;
-									p.x = Math.random() * width;
-								}
-
-								ctx.save();
-								ctx.translate(p.x, p.y);
-								ctx.rotate(p.angle);
+								const g = ctx.createLinearGradient(r.x, r.y - r.l, r.x + r.l * 0.12, r.y);
+								const col = r.cyan ? "34,232,255" : "255,43,214";
+								g.addColorStop(0, `rgba(${col},0)`);
+								g.addColorStop(1, `rgba(${col},${r.a})`);
+								ctx.strokeStyle = g;
+								ctx.lineWidth = r.w;
 								ctx.beginPath();
-								ctx.ellipse(0, 0, p.r * 2.1, p.r * 1.15, 0, 0, Math.PI * 2);
-								ctx.fillStyle = `oklch(0.82 0.11 ${hue} / ${p.alpha * 0.65})`;
-								ctx.fill();
-								ctx.restore();
+								ctx.moveTo(r.x, r.y - r.l);
+								ctx.lineTo(r.x + r.l * 0.12, r.y);
+								ctx.stroke();
 							}
 						}
 					}
 					requestAnimationFrame(render);
 				}
 
-				// --- 3. Card 3D Spotlight Effect ---
+				// --- 3. Card 3D Tilt & Holo Spotlight ---
 				function initCardSpotlight() {
+					let tilted = null;
+					function resetTilt() {
+						if (!tilted) return;
+						tilted.style.removeProperty("--enh-rx");
+						tilted.style.removeProperty("--enh-ry");
+						tilted.classList.remove("enh-tilting");
+						tilted = null;
+					}
 					window.addEventListener(
 						"mousemove",
 						(e) => {
-							if (!state.cardSpotlight) return;
-							const cards = document.querySelectorAll(".card-base");
-							cards.forEach((card) => {
-								const rect = card.getBoundingClientRect();
-								if (
-									e.clientX >= rect.left - 80 &&
-									e.clientX <= rect.right + 80 &&
-									e.clientY >= rect.top - 80 &&
-									e.clientY <= rect.bottom + 80
-								) {
-									card.style.setProperty("--enh-mx", `${e.clientX - rect.left}px`);
-									card.style.setProperty("--enh-my", `${e.clientY - rect.top}px`);
-								}
-							});
+							if (!state.cardSpotlight) return resetTilt();
+							const card = e.target instanceof Element ? e.target.closest(".card-base") : null;
+							if (card !== tilted) resetTilt();
+							if (!card) return;
+							const rect = card.getBoundingClientRect();
+							const x = e.clientX - rect.left;
+							const y = e.clientY - rect.top;
+							card.style.setProperty("--enh-mx", `${x}px`);
+							card.style.setProperty("--enh-my", `${y}px`);
+							// 只有尺寸适中的卡片才倾斜（文章正文大卡片不动，避免影响阅读）
+							if (rect.height < 520) {
+								const max = rect.width > 600 ? 2.2 : 5;
+								card.style.setProperty("--enh-ry", `${((x / rect.width) - 0.5) * 2 * max}deg`);
+								card.style.setProperty("--enh-rx", `${-((y / rect.height) - 0.5) * 2 * max}deg`);
+								card.classList.add("enh-tilting");
+								tilted = card;
+							}
 						},
 						{ passive: true }
 					);
+					document.addEventListener("mouseleave", resetTilt);
 				}
 
 				// --- 5. Reading Progress & Click Stardust Ripple ---
@@ -421,6 +416,16 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 							mountHeroOverlay();
 						});
 					});
+
+					const replayBtn = document.getElementById("enh-holo-replay");
+					if (replayBtn) {
+						replayBtn.addEventListener("click", (e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							panel.classList.add("enh-panel-hidden");
+							if (window.__zyHoloPlay) window.__zyHoloPlay();
+						});
+					}
 
 					if (toggleAllBtn) {
 						toggleAllBtn.addEventListener("click", () => {
@@ -605,23 +610,11 @@ const { enableAll, showControlPanel, modules } = enhancementConfig;
 				opacity: 1;
 			}
 			html[data-enh-cardspotlight="true"] #swup-container .card-base:hover {
-				transform: translateY(-3px);
 				box-shadow: 0 14px 34px -10px oklch(0.55 0.16 var(--hue) / 0.18);
 			}
-
-			/* =========================================================
-			   4. LXGW WenKai Typography & Frosted Glass UI
-			   ========================================================= */
-			html[data-enh-glasstypography="true"] body {
-				font-family: "LXGW WenKai Screen", "Roboto", system-ui, -apple-system, sans-serif;
-			}
-			html[data-enh-glasstypography="true"] .card-base {
-				backdrop-filter: blur(16px) saturate(150%);
-				-webkit-backdrop-filter: blur(16px) saturate(150%);
-				border: 1px solid oklch(0.75 0.08 var(--hue) / 0.16);
-			}
-			html.dark[data-enh-glasstypography="true"] .card-base {
-				border: 1px solid oklch(0.75 0.1 var(--hue) / 0.14);
+			html[data-enh-cardspotlight="true"] .card-base.enh-tilting {
+				transform: perspective(1100px) rotateX(var(--enh-rx, 0deg)) rotateY(var(--enh-ry, 0deg)) translateY(-3px);
+				transition: transform 0.12s ease-out, box-shadow 0.35s ease, border-color 0.35s ease !important;
 			}
 
 			/* =========================================================

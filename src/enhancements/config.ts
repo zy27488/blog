@@ -20,16 +20,12 @@ export interface EnhancementConfig {
 			title: string;
 			subtitles: string[];
 		};
-		/** 2. 双态环境粒子画布（浅色模式：微风落樱 / 深色模式：星尘连线） */
+		/** 2. 霓虹雨丝环境画布 */
 		ambientCanvas: {
 			enable: boolean;
 		};
-		/** 3. 卡片磁吸流光聚光灯 & 悬浮微立体光影 */
+		/** 3. 卡片 3D 倾斜 & 全息聚光 */
 		cardSpotlight: {
-			enable: boolean;
-		};
-		/** 4. 霞鹜文楷中文字体 & 全局毛玻璃高级质感 */
-		glassTypography: {
 			enable: boolean;
 		};
 		/** 5. 顶部流光阅读进度条 & 鼠标点击星芒水波反馈 */
@@ -42,6 +38,21 @@ export interface EnhancementConfig {
 			launchDate: string;
 			icpText: string;
 		};
+		/** 7. 赛博朋克霓虹主题（银翼杀手风：霓虹 / 全息 / 扫描线 / 明暗交替），开启时强制深色 */
+		cyberpunk: {
+			enable: boolean;
+		};
+		/** 8. 开幕全息粒子投影人 */
+		holoIntro: {
+			enable: boolean;
+			/** "session"：每个浏览器会话只播放一次；"always"：每次打开都播放 */
+			mode: "session" | "always";
+			/** 自动进入站点前的停留时长（毫秒），点击/按键可随时跳过 */
+			duration: number;
+			title: string;
+			subtitle: string;
+			bootLines: string[];
+		};
 	};
 }
 
@@ -51,12 +62,13 @@ export const enhancementConfig: EnhancementConfig = {
 	modules: {
 		heroBanner: {
 			enable: true,
-			badge: "✦ DIMENSION SANCTUARY · ZY'S WORLD ✦",
+			badge: "◢ NEURAL LINK ESTABLISHED · ZY'S WORLD ◣",
 			title: "从二次元到三W书屋",
 			subtitles: [
 				"一个神秘的地方 · 记录热爱与思考",
-				"Code · Anime · Literature · Geek",
+				"> Code · Anime · Literature · Geek",
 				"从 2022 到未来，于代码与文字间漫游",
+				"All those moments will be lost in time, like tears in rain.",
 				"Stay Hungry, Stay Romantic.",
 			],
 		},
@@ -66,9 +78,6 @@ export const enhancementConfig: EnhancementConfig = {
 		cardSpotlight: {
 			enable: true,
 		},
-		glassTypography: {
-			enable: true,
-		},
 		cursorAndProgress: {
 			enable: true,
 		},
@@ -76,6 +85,22 @@ export const enhancementConfig: EnhancementConfig = {
 			enable: true,
 			launchDate: "2022-07-19T00:00:00+08:00", // 初代博客第一篇文章诞生日
 			icpText: "萌ICP备20222748号",
+		},
+		cyberpunk: {
+			enable: true,
+		},
+		holoIntro: {
+			enable: true,
+			mode: "session",
+			duration: 6200,
+			title: "从二次元到三W书屋",
+			subtitle: "WELCOME TO ZY'S WORLD",
+			bootLines: [
+				"> BOOT SEQUENCE // ZY-27488",
+				"> CALIBRATING PHOTON EMITTERS ......... OK",
+				"> LOADING HOLOGRAPHIC PERSONA ........ OK",
+				"> PROJECTION ONLINE",
+			],
 		},
 	},
 };
